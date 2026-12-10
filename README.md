@@ -2,11 +2,13 @@
 
 BlinkScroll is a privacy-conscious browser-based reading prototype for the SI 535 final project. It lets a reader move through a chapter using deliberate eye movements or a pinch-and-drag hand gesture detected by a webcam. The reading view is the main experience; an optional Feasibility Lab exposes gaze measurements and timed trials.
 
+**Public deployment:** https://shirinrehman22.github.io/blinkscroll/ (available after the first successful deployment).
+
 ## Features
 
 - **Eye Scrolling:** Personalized multi-phase gaze calibration, discrete scrolling after a held up/down gesture, cooldown and neutral re-arming, a manual hands-free toggle, and an optional triple-blink toggle. Looking up moves the visible text down; looking down moves it up.
 - **Pinch & Drag:** Pinch thumb and index finger to engage, move the hand vertically to drag the visible text in the same direction, and release to stop. It does not require eye calibration.
-- **Reader:** Locally bundled *Alice's Adventures in Wonderland*, Chapter I — Down the Rabbit-Hole, by Lewis Carroll; scroll progress, optional webcam preview, concise Help, adjustable settings, and optional diagnostics.
+- **Reader:** Locally bundled excerpt from *Alice's Adventures in Wonderland*, Chapter I — Down the Rabbit-Hole, by Lewis Carroll; scroll progress, optional webcam preview, concise Help, adjustable settings, and optional diagnostics.
 - **Feasibility Lab:** Timed upward, downward, and normal-reading trials with frame measurements, phase statistics, signal graphs, session history, and CSV download.
 - **Optional reading-session recording:** Captures eye signals and recognition/scroll events in tab memory for up to 10 minutes, with explicit CSV download and deletion.
 
@@ -35,11 +37,26 @@ npm run build
 npm run preview
 ```
 
-The build output is `dist/`. Serve the built app on HTTPS or localhost if camera access is needed. Keep the `reading/` asset from `dist/` when deploying; the reader reports an error and offers Retry if the chapter file is unavailable. The chapter is bundled locally and is **not downloaded from Project Gutenberg at runtime**.
+The build output is `dist/`. Production builds and `npm run preview` use the `/blinkscroll/` base path; `npm run dev` keeps the usual root URL. Serve the built app on HTTPS or localhost if camera access is needed. Keep the `reading/` asset from `dist/` when deploying; the reader reports an error and offers Retry if the chapter file is unavailable. The chapter is bundled locally and is **not downloaded from Project Gutenberg at runtime**.
+
+## Deploy to GitHub Pages
+
+The workflow at [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) runs on pushes to `main` in the public repository. It is guarded to deploy only from `shirinrehman22/blinkscroll`. It installs the locked dependencies, runs tests and lint, builds the app, and publishes `dist/` using GitHub's official Pages Actions. In the public repository's **Settings → Pages**, set **Build and deployment → Source** to **GitHub Actions**. After a successful run, open https://shirinrehman22.github.io/blinkscroll/.
+
+Keep the classroom repository as `origin`. To add the personal repository separately and publish a reviewed local commit, run:
+
+```sh
+git remote add public https://github.com/shirinrehman22/blinkscroll.git
+git add vite.config.js index.html package.json README.md src/readingText.test.js .github/workflows/deploy.yml
+git commit -m "Prepare GitHub Pages deployment"
+git push public main
+```
+
+`git push public main` does not change the `main` branch's existing upstream or push to the classroom `origin`; do not use `--force`. If the public repository already has commits, integrate them before pushing instead of forcing an overwrite.
 
 ## Reading text and source credit
 
-The reader contains Chapter I, “Down the Rabbit-Hole,” from Lewis Carroll's *Alice's Adventures in Wonderland*, sourced from [Project Gutenberg eBook #11](https://www.gutenberg.org/ebooks/11) ([plain-text edition](https://www.gutenberg.org/cache/epub/11/pg11.txt)). Project Gutenberg lists this work as **public domain in the United States**; users outside the US should check their local copyright rules. The chapter is stored in [public/reading/alice-in-wonderland.txt](./public/reading/alice-in-wonderland.txt). Its wording, punctuation, dialogue, and blank-line paragraph boundaries are retained from the source; CRLF line endings were normalized to LF and trailing inter-chapter whitespace was omitted.
+The reader contains an excerpt from Chapter I, “Down the Rabbit-Hole,” of Lewis Carroll's *Alice's Adventures in Wonderland*. [Project Gutenberg eBook #11](https://www.gutenberg.org/ebooks/11) provides the complete work. Project Gutenberg lists this work as **public domain in the United States**; users outside the US should check their local copyright rules. The bundled excerpt is stored in [public/reading/alice-in-wonderland.txt](./public/reading/alice-in-wonderland.txt) and preserves its blank-line paragraph boundaries.
 
 ## Use the reader
 
@@ -63,10 +80,10 @@ Webcam frames are processed by MediaPipe in the browser. The application code do
 
 ## Validation commands
 
-The project has no `npm test` script. Run the existing checks directly:
+Run the same checks used by the deployment workflow:
 
 ```sh
-node --test src/*.test.js
+npm test
 npm run lint
 npm run build
 ```
@@ -77,5 +94,5 @@ Automated tests cover control logic and text parsing; they cannot establish real
 
 - Calibration thresholds and triple-blink timing are experimental. Detection varies with lighting, head position, camera angle, glasses, and frame rate; subtle gestures or ordinary reading can be misclassified.
 - Eye gestures produce discrete scroll steps and require a return to neutral. At the top or bottom of the chapter, a scroll request in the blocked direction cannot move the pane.
-- The chapter is currently a fixed local asset; there is no book picker or offline model bundle. Its source is hard-wrapped, so the reader joins wrapped lines within each original blank-line-delimited paragraph for display.
+- The Chapter I excerpt is currently a fixed local asset; there is no book picker or offline model bundle. The reader joins wrapped lines within each original blank-line-delimited paragraph for display.
 - Only Chrome on the intended MacBook/webcam workflow has been the focus of manual usability testing. An HTTPS deployment and other browser/device combinations still need validation.

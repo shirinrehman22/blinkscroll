@@ -7,12 +7,12 @@ const chapter = readFileSync(new URL("../public/reading/alice-in-wonderland.txt"
 
 test("local chapter renders in readable groups without losing words or punctuation", () => {
   const paragraphs = parseReadingText(chapter);
-  assert.ok(paragraphs.length > 25);
+  assert.equal(paragraphs.length, 25);
   assert.equal(paragraphs.length, chapter.trim().split(/\n\s*\n/).length);
-  assert.equal(paragraphs[0], "CHAPTER I.\nDown the Rabbit-Hole");
-  assert.ok(paragraphs[1].startsWith("Alice was beginning to get very tired"));
-  assert.ok(paragraphs[2].startsWith("So she was considering in her own mind"));
-  assert.ok(paragraphs.some((paragraph) => paragraph.includes("“without pictures or conversations?”")));
+  assert.ok(paragraphs[0].startsWith("Alice was beginning to get very tired"));
+  assert.ok(paragraphs[1].startsWith("So she was considering in her own mind"));
+  assert.ok(paragraphs.some((paragraph) => paragraph.includes("'without pictures or conversation?'")));
+  assert.ok(paragraphs.at(-1).startsWith("So she set to work"));
   assert.ok(!chapter.includes("CHAPTER II."));
   assert.equal(paragraphs.join("").replace(/\s/g, ""), chapter.replace(/\s/g, ""));
 });
